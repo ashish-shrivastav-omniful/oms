@@ -3,22 +3,25 @@ package orderservices
 import (
 	"context"
 	"encoding/json"
-	"log"
-	"oms/models"
 	"fmt"
-	kafka "oms/utils/kafka"
+	"log"
+	"oms/kafkaServices"
+	"oms/models"
+	// kafka "oms/utils/kafka"
 	mongo "oms/utils/mongo"
 	"time"
-	
+
 	"github.com/omniful/go_commons/pubsub"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
-func CreateBulkOrderInDB (validOrders []models.Orderx){
+func CreateBulkOrderInDB (validOrders []models.Orderx,c context.Context){
 	fmt.Println("valid orders", validOrders)
 	for _,o:=range(validOrders){
-		order:=&models.Order{
+		fmt.Println("order details", o)
+		fmt.Println("order id", o.OrderID)
+		order:=models.Order{
 			ID: bson.NewObjectID(),
 			OrderId: o.OrderID,
 			SellerId: o.SellerID,
@@ -33,7 +36,9 @@ func CreateBulkOrderInDB (validOrders []models.Orderx){
 				},
 			},
 		}
-		_,err:=mongo.OrderCollection.Create(mongo.Ctx,order)
+
+		fmt.Println("order", order)
+		_,err:=mongo.OrderCollection.Create(c,&order)
 		if(err!=nil){
 			log.Println(err.Error())
 		}
@@ -51,13 +56,16 @@ func CreateBulkOrderInDB (validOrders []models.Orderx){
 				"custom-header": "value",
 			},
 		}
+
+		// fmt.Println("Publishing Kafka Message...", string(msg.Value))
 		
-		ctx := context.Background()
-		err=kafka.KProducer.Publish(ctx,msg)
-		if(err!=nil){
-			log.Println(err.Error())
-		}
-		fmt.Println("Kafka Message Published Successfully!!")
+		// ctx := context.WithValue(c, "request_id", "req-123")
+		// err=kafka.KProducer.Publish(ctx,msg)
+		// if(err!=nil){
+		// 	log.Println(err.Error())
+		// }
+		// fmt.Println("Kafka Message Published Successfully!!")
+		kafkaServices.UpdateInventory(c,msg.Value)
 	}
 	log.Println("Order Inserted Successfully!!")
 }

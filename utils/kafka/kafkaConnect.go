@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"time"
+
 	"oms/kafkaServices"
 
-	"time"
 
 	"github.com/omniful/go_commons/kafka"
 	"github.com/omniful/go_commons/pubsub"
@@ -14,7 +15,7 @@ import (
 )
 
 type KafkaHandler struct {
-	
+	Ctx				context.Context
 }
 
 var (
@@ -22,16 +23,16 @@ var (
 	KConsumer *kafka.ConsumerClient
 )
 
-func NewKafkaHandler() *KafkaHandler{
+func NewKafkaHandler(ctx context.Context) *KafkaHandler{
 	return &KafkaHandler{
-		
+		Ctx: ctx,
 	}
 }
 
 func (h *KafkaHandler) Process (ctx context.Context, msg *pubsub.Message) error {
 	fmt.Println("processing kafka message ")
 	
-	kafkaServices.UpdateInventory(ctx, msg.Value); 
+	kafkaServices.UpdateInventory(ctx, msg.Value)
 
 	return nil
 }
@@ -56,12 +57,8 @@ func (h *KafkaHandler) InitKafka(ctx context.Context){
 	)
 	consumer.SetInterceptor(interceptor.NewRelicInterceptor())
 
-
-	handler := h
-	consumer.RegisterHandler("order-created", handler)
 	KConsumer = consumer
-
-	//start kafka consumer for order-created
-	// run Kafka consumer in background so main goroutine can continue
+	handler := h
+	consumer.RegisterHandler("my-topic", handler)
 	go consumer.Subscribe(ctx)
 }

@@ -11,7 +11,7 @@ import (
 )
 var OrderCollection *collection.Collection[*models.Order]
 var Ctx context.Context
-func ConnectMongo(){
+func ConnectMongo(c context.Context){
 	db:=mongodm.NewDatabase(config.MongoCfg)
 	orderCollection,err:=collection.NewCollection[*models.Order](db, &collection.Options{
         CollectionName: "orders",})
@@ -19,6 +19,6 @@ func ConnectMongo(){
 		panic(err.Error())
 	}
 	OrderCollection=orderCollection
-	Ctx=context.Background()
+	Ctx=c
 	fmt.Println("mongodb connected")
 }

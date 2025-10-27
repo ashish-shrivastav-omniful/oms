@@ -27,7 +27,7 @@ func UpdateInventory (ctx context.Context,bytedata []byte){
 	var data models.Req
 	json.Unmarshal(bytedata,&data)
 	url:="/inventory/update"
-	resp,_:=intersrv.PostReq(context.Background(),data,url)
+	resp,_:=intersrv.PostReq(ctx,data,url)
 	fmt.Println(resp)
 	// bytedaa,_:=json.Marshal(resp)
 	var custResp *models.Response

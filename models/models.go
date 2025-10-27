@@ -4,13 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/omniful/go_commons/db/nosql/mongodm/doc"
+
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 type Order struct {
-	doc.Doc   
+	  
 	ID        bson.ObjectID `json:"_id" bson:"_id,omitempty"`
 	OrderId   string             `json:"orderid" bson:"orderid"`
 	SellerId  string             `json:"sellerid" bson:"sellerid"`

@@ -11,7 +11,7 @@ import (
 
 type Data []map[string]string
 
-func ParseCSV(filePath string)[]map[string]string{
+func ParseCSV(filePath string,c context.Context)[]map[string]string{
 	csvreader,err:=csv.NewCommonCSV(
 		csv.WithBatchSize(1000),
 		csv.WithSource(csv.Local),
@@ -20,7 +20,7 @@ func ParseCSV(filePath string)[]map[string]string{
 	if(err!=nil){
 		log.Println(err.Error())
 	}
-	err=csvreader.InitializeReader(context.TODO())
+	err=csvreader.InitializeReader(c)
 	if(err!=nil){
 		log.Println(err.Error())
 	}

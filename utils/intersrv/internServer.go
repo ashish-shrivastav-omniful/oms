@@ -13,7 +13,7 @@ import (
 
 var Client *interservice_client.Client
 
-func InitInternalServer(){
+func InitInternalServer(c context.Context){
 	cnf:=interservice_client.Config{
 		ClientService: "wms",
 		BaseURL: "http://localhost:8080/api",

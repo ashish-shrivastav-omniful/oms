@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	// "oms/services"
 	"oms/services"
 	mongo "oms/utils/mongo"
 
@@ -12,8 +13,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/omniful/go_commons/db/nosql/mongodm/collection"
 	// "github.com/omniful/go_commons/sqs"
+	// "github.com/omniful/go_commons/sqs"
 )
 
+// var Ctx context.Context=mongo.Ctx
 func ViewOrders(c *gin.Context){
 	seller_id:=c.Query("sellerid")
 	if(seller_id==""){
@@ -50,14 +53,19 @@ func CreateOrder(c *gin.Context){
 	// 	ReceiptHandle:   "group-1",
 	// 	DeduplicationId: "gp-1",
 	// }
-	// if err:=sqs1.SPublisher.Publish(context.Background(),message);err!=nil{
-	// 	c.JSON(400,gin.H{
-	// 		"message":"failed to publish message",
-	// 		"error":err.Error(),
-	// 	})
-	// 	return
-	// }
-	services.CreateBulkOrder(address)
+	ctx := c.Request.Context() // from gin
+if ctx == nil {
+    ctx = context.Background()
+}
+// if err := sqs1.SPublisher.Publish(ctx, message); err != nil {
+// 		c.JSON(400,gin.H{
+// 			"message":"failed to publish message",
+// 			"error":err.Error(),
+// 		})
+// 		return
+// }
+	
+	services.CreateBulkOrder(address,ctx)
 	c.JSON(200,gin.H{
 		"message":"success",
 	})

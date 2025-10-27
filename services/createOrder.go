@@ -19,10 +19,10 @@ import (
 
 
 
-func CreateBulkOrder(filePath string){
-	data:=csv1.ParseCSV(filePath)
+func CreateBulkOrder(filePath string,c context.Context){
+	data:=csv1.ParseCSV(filePath,c)
 	url:="/sku/verify"
-	resp,_:=intersrv.PostReq(context.Background(),data,url)
+	resp,_:=intersrv.PostReq(c,data,url)
 	fmt.Println(resp)
 	// bytedaa,_:=json.Marshal(resp)
 	var custResp *models.OrderResponse
@@ -34,7 +34,7 @@ func CreateBulkOrder(filePath string){
 
 	fmt.Println(custResp)
 	fmt.Println("saving orders to db and publishing kafka messages")
-	orderservices.CreateBulkOrderInDB(custResp.ValidOrders)
+	orderservices.CreateBulkOrderInDB(custResp.ValidOrders,c)
 	err:=appendToCSV("./failed_orders.csv",custResp.MissingOrders)
 	if(err!=nil){
 		log.Println(err.Error())
