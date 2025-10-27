@@ -1,0 +1,64 @@
+package controllers
+
+import (
+	"context"
+	"fmt"
+
+	"oms/services"
+	mongo "oms/utils/mongo"
+
+	// sqs1 "oms/utils/sqs"
+
+	"github.com/gin-gonic/gin"
+	"github.com/omniful/go_commons/db/nosql/mongodm/collection"
+	// "github.com/omniful/go_commons/sqs"
+)
+
+func ViewOrders(c *gin.Context){
+	seller_id:=c.Query("sellerid")
+	if(seller_id==""){
+		c.JSON(400,gin.H{
+			"message":"seller id is required",
+			"error":"missing sellerid",
+		})
+		return
+	}
+	scope:=mongo.OrderCollection.Scoped().WhereCond(collection.Filter{"sellerid": seller_id})
+	orders,err:=scope.Fetch(context.Background(),nil)
+	if(err!=nil){
+		c.JSON(400,gin.H{
+			"message":"failed fetching orders from db",
+		})
+		return
+	}
+	fmt.Println(orders)
+	c.JSON(200,orders)
+}
+
+func CreateOrder(c *gin.Context){
+	address:=c.Query("address")
+	if(address==""){
+		c.JSON(400,gin.H{
+			"message":"address is required",
+			"error":"missing address",
+		})
+		return
+	}
+	// message := &sqs.Message{
+	// 	GroupId:         "group-1",
+	// 	Value:           []byte(address),
+	// 	ReceiptHandle:   "group-1",
+	// 	DeduplicationId: "gp-1",
+	// }
+	// if err:=sqs1.SPublisher.Publish(context.Background(),message);err!=nil{
+	// 	c.JSON(400,gin.H{
+	// 		"message":"failed to publish message",
+	// 		"error":err.Error(),
+	// 	})
+	// 	return
+	// }
+	services.CreateBulkOrder(address)
+	c.JSON(200,gin.H{
+		"message":"success",
+	})
+}
