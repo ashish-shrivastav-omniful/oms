@@ -7,8 +7,10 @@ import (
 	// "log"
 	"oms/config"
 	services "oms/services"
+
 	// "oms/services"
 	"github.com/omniful/go_commons/sqs"
+	
 )
 
 var Queue *sqs.Queue
@@ -31,6 +33,7 @@ func (h *MyHandler) Process (ctx context.Context,message *[]sqs.Message)error{
 }
 
 func (h *MyHandler) Handle (msg sqs.Message,ctx context.Context)error{
+	fmt.Println("handling single message...",string(msg.Value))
 	if(ctx==nil){
 		ctx=context.Background()
 	}
@@ -46,7 +49,7 @@ func (h *MyHandler) Handle (msg sqs.Message,ctx context.Context)error{
 }
 
 
-func InitSqsQueue(c context.Context){
+func (h *MyHandler)InitSqsQueue(c context.Context){
 	if(c==nil){
 		c=context.Background()
 	}
@@ -57,16 +60,21 @@ func InitSqsQueue(c context.Context){
 		panic(err.Error())
 	}
 	Queue=queue
-	Handler:=&MyHandler{}
+	publisher:=sqs.NewPublisher(queue)
+	
 	consumer,err:=sqs.NewConsumer(queue,
-		uint64(1), uint64(1), Handler, int64(10), int64(30), false, false,
+		uint64(1), uint64(1), h, int64(1), int64(15), false, false,
 	)
 	if(err!=nil ||consumer==nil){
 		panic("queue initialization error")
 	}
 	SConsumer=consumer
-	go consumer.Start(context.Background())
-	publisher:=sqs.NewPublisher(queue)
+	go func (){
+		fmt.Println("Starting SQS Consumer...")
+		
+		consumer.Start(c)
+	}()
+
 	SPublisher=publisher
 	fmt.Println("queue created successfully!")
 }

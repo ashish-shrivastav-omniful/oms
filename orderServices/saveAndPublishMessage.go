@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"oms/kafkaServices"
+	// "oms/kafkaServices"
 	"oms/models"
-	// kafka "oms/utils/kafka"
+	kafka "oms/utils/kafka"
 	mongo "oms/utils/mongo"
 	"time"
 
@@ -57,15 +57,15 @@ func CreateBulkOrderInDB (validOrders []models.Orderx,c context.Context){
 			},
 		}
 
-		// fmt.Println("Publishing Kafka Message...", string(msg.Value))
+		fmt.Println("Publishing Kafka Message...", string(msg.Value))
 		
-		// ctx := context.WithValue(c, "request_id", "req-123")
-		// err=kafka.KProducer.Publish(ctx,msg)
-		// if(err!=nil){
-		// 	log.Println(err.Error())
-		// }
-		// fmt.Println("Kafka Message Published Successfully!!")
-		kafkaServices.UpdateInventory(c,msg.Value)
+		ctx := context.Background()
+		err=kafka.KProducer.Publish(ctx,msg)
+		if(err!=nil){
+			log.Println(err.Error())
+		}
+		fmt.Println("Kafka Message Published Successfully!!")
+		// kafkaServices.UpdateInventory(c,msg.Value)
 	}
 	log.Println("Order Inserted Successfully!!")
 }

@@ -2,18 +2,19 @@ package controllers
 
 import (
 	"context"
+	// "encoding/json"
 	"fmt"
+	"strconv"
+	"time"
 
 	// "oms/services"
-	"oms/services"
 	mongo "oms/utils/mongo"
 
-	// sqs1 "oms/utils/sqs"
+	sqs1 "oms/utils/sqs"
 
 	"github.com/gin-gonic/gin"
 	"github.com/omniful/go_commons/db/nosql/mongodm/collection"
-	// "github.com/omniful/go_commons/sqs"
-	// "github.com/omniful/go_commons/sqs"
+	"github.com/omniful/go_commons/sqs"
 )
 
 // var Ctx context.Context=mongo.Ctx
@@ -26,7 +27,7 @@ func ViewOrders(c *gin.Context){
 		})
 		return
 	}
-	scope:=mongo.OrderCollection.Scoped().WhereCond(collection.Filter{"sellerid": seller_id})
+	scope:=mongo.OrderCollection.WhereCond(collection.Filter{"sellerid": seller_id})
 	orders,err:=scope.Fetch(context.Background(),nil)
 	if(err!=nil){
 		c.JSON(400,gin.H{
@@ -47,25 +48,27 @@ func CreateOrder(c *gin.Context){
 		})
 		return
 	}
-	// message := &sqs.Message{
-	// 	GroupId:         "group-1",
-	// 	Value:           []byte(address),
-	// 	ReceiptHandle:   "group-1",
-	// 	DeduplicationId: "gp-1",
-	// }
+	
+	message := sqs.Message{
+		GroupId:         "group-1",
+		Value:           []byte(address),
+		ReceiptHandle:   "group-1",
+		DeduplicationId: strconv.FormatUint(uint64(time.Now().UnixNano()), 10),
+		Headers: 	  map[string]string{"attribute1": "value1"},
+	}
 	ctx := c.Request.Context() // from gin
 if ctx == nil {
     ctx = context.Background()
 }
-// if err := sqs1.SPublisher.Publish(ctx, message); err != nil {
-// 		c.JSON(400,gin.H{
-// 			"message":"failed to publish message",
-// 			"error":err.Error(),
-// 		})
-// 		return
-// }
+if err := sqs1.SPublisher.Publish(ctx, &message); err != nil {
+		c.JSON(400,gin.H{
+			"message":"failed to publish message",
+			"error":err.Error(),
+		})
+		return
+}
 	
-	services.CreateBulkOrder(address,ctx)
+	// services.CreateBulkOrder(address,ctx)
 	c.JSON(200,gin.H{
 		"message":"success",
 	})

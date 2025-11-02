@@ -60,5 +60,6 @@ func (h *KafkaHandler) InitKafka(ctx context.Context){
 	KConsumer = consumer
 	handler := h
 	consumer.RegisterHandler("my-topic", handler)
-	go consumer.Subscribe(ctx)
+	go consumer.Subscribe(context.Background())
+	fmt.Println("Kafka Initialized")
 }

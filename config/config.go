@@ -19,6 +19,7 @@ var MongoCfg mongodm.Config= mongodm.Config{
     MaxConnIdleTime: 5 * time.Minute,
 }
 
+
 var SqsConfig *sqs.Config = &sqs.Config{
     Account: "000000000000",
     Region: "us-east-1",
